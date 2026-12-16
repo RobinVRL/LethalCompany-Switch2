@@ -4,28 +4,31 @@ Experimental homebrew port, source snapshot 0.1.11. This repository contains the
 
 ## Setup guide
 
-This guide assumes you can already open a Switch 2 homebrew menu in **full application mode** with libounce and kaiHEN loader support. The game runs from the SD card. The Windows build scripts prepare files on your PC. You copy those files to the card yourself.
+### First installation on Switch 2
 
-- **First install or version older than 0.1.10** — start with step 1.
-- **Working 0.1.10 or 0.1.11 install** — skip to step 2, then follow the launcher update in step 3.
+You'll copy a complete game folder to your SD card and launch it from the homebrew menu. You can do the transfer in File Explorer without installing Git, GitHub Desktop or any development tools.
 
-### 1. Prepare the game on your PC
+Before you start, you'll need a Switch 2 with a working homebrew menu that supports full application mode, libounce and the kaiHEN loader, a compatible card reader, and a **full Switch 2 build prepared from your own Steam copy**.
 
-Install Lethal Company through Steam, clone this repository and follow [Build on Windows](#build-on-windows). The build takes your local game files, prepares the Unity data and compiles the game code and launcher. This checkout builds version 0.1.11.
+**If you only have the Steam game and the release download**, you still need to prepare the game files. The 0.1.12 download contains only the launcher. It can't convert the Windows game or download the missing files. The current preparation method is documented under [Build on Windows](#build-on-windows). You can use **Code → Download ZIP** in your browser and extract the source instead of cloning the repository.
 
-From the repository root, run `./build-switch2.ps1 -CheckOnly` in PowerShell to check the files on your PC. Then open `build\sd\switch\` in File Explorer. You should see a folder named `LethalCompany`. Keep this folder on your PC as a backup.
+### 1. Find the game folder on your PC
 
-### 2. Open the SD card and back up any existing install
+If you have a full build ZIP, right-click it in File Explorer, choose **Extract All**, then open the extracted `switch` folder. If you just finished building the game, open `build\sd\switch` instead.
 
-1. Close the game, fully power off the console and connect the card to your PC using a compatible reader.
-2. In File Explorer, open **This PC** and select the card. The first folder you see is the card's root. For example, if Windows assigns the card drive E, the root is `E:\`.
-3. Open `switch` at the root, or create it if it's missing. If there's already a `LethalCompany` folder, copy it to a separate backup folder on your PC before changing anything. Keep your saves and preferences backed up too.
+Open `LethalCompany`. You should see `LethalCompany.nro`, three `.so` files and the `assets` and `il2cpp` folders together. If you see only the NRO, you have an update. If you see `build-switch2.ps1`, you're looking at the source code. Neither is a complete game folder.
 
-### 3. Copy the files
+### 2. Open the SD card
 
-**For a fresh install**, copy the entire `LethalCompany` folder from `build\sd\switch\` into the card's `switch` folder. If replacing an older install, move the old folder off the card first so files from different builds don't get mixed together. Try the included launcher first.
+1. Fully power off the Switch 2. Remove the SD card and connect it to your PC.
+2. Open **This PC** in File Explorer and double-click the card. This top level is called the root. If Windows assigned the card drive E, you're now at `E:\`.
+3. Open the `switch` folder. If it's missing, choose **New → Folder**, name it `switch` and open it.
 
-**For the 0.1.12 update**, download `LethalCompany.nro` under **Assets** on the [release page](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12). Open the existing `switch\LethalCompany` folder on the card and paste the downloaded file there. Choose **Replace the file in the destination**. Leave every other file in place. If Windows doesn't ask to replace anything, check the folder and make sure the download wasn't renamed to `LethalCompany (1).nro`.
+### 3. Copy the game
+
+1. In the PC window, go up one level so you can see the `LethalCompany` folder. Select it and press **Ctrl+C**.
+2. In the card window, check that you're inside `switch` and press **Ctrl+V**. Wait for the transfer to finish.
+3. Open `LethalCompany` on the card. Keep the included launcher together with the files it was built for.
 
 ### 4. Check the card before ejecting it
 
@@ -53,6 +56,10 @@ If you see `switch\switch\` or `LethalCompany\LethalCompany\`, move the inner fo
 2. Open your homebrew menu in **full application mode** and select **Lethal Company**. If you see “Launch Lethal Company in full application mode”, exit and reopen the menu using your environment's application launch option. Applet mode won't work.
 3. Watch the startup screen. The launcher checks the libraries, metadata and scene files against the hashes it expects, then loads the libraries and starts Unity. The timer can pause while Unity loads a scene. Reaching the main menu confirms startup. Remote multiplayer is unavailable.
 
+### Optional update after your first launch
+
+Once 0.1.10 or 0.1.11 is working, back up the game folder, saves and preferences. Download `LethalCompany.nro` under **Assets** on the [0.1.12 release page](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12). Repeat step 2 and replace only `switch\LethalCompany\LethalCompany.nro` on the card. Repeat step 5 to test it.
+
 ### Troubleshooting startup
 
 - **File verification fails after updating.** Restore the original NRO from your backup and try again. A locally compiled library can differ from the one the release launcher expects. If the original works, keep that launcher with its matching files. Editing `SHA256SUMS` won't change the launcher's built-in checks.
@@ -78,7 +85,7 @@ python -m venv .venv
 .\build-switch2.ps1 -RebuildShaders
 ~~~
 
-For a non-default Steam library, pass the same -Game directory to both scripts. Use -Decompile only on a fresh checkout. It downloads a hash-checked ILSpy CLI package, extracts the two assemblies locally into src and applies [port-only edits](tools/port-edits.json). The edits require matching file hashes. A different game version may require updating the recipe. The tested Steam data uses Unity 2022.3.62f2.
+For a non-default Steam library, pass the same -Game directory to both scripts. Use -Decompile only on a fresh checkout or newly extracted source folder. It downloads a hash-checked ILSpy CLI package, extracts the two assemblies locally into src and applies [port-only edits](tools/port-edits.json). The edits require matching file hashes. A different game version may require updating the recipe. The tested Steam data uses Unity 2022.3.62f2.
 
 The build creates a private SD layout under build/sd and an archive under build. These outputs contain game data. Keep them local. Run build-switch2.ps1 -CheckOnly to audit an existing stage. The console requires full application mode with libounce and kaiHEN loader support.
 
