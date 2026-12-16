@@ -4,26 +4,60 @@ Experimental homebrew port, source snapshot 0.1.11. This repository contains the
 
 ## Setup guide
 
-You need a Switch 2 homebrew environment with libounce, kaiHEN loader support and full application mode. The [0.1.12 release](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12) contains only the launcher. It needs the game data and runtime files from a local build.
+This guide assumes you can already open a Switch 2 homebrew menu in **full application mode** with libounce and kaiHEN loader support. The game runs from the SD card. The Windows build scripts prepare files on your PC. You copy those files to the card yourself.
 
-### Updating from 0.1.10 or 0.1.11
+- **First install or version older than 0.1.10** — start with step 1.
+- **Working 0.1.10 or 0.1.11 install** — skip to step 2, then follow the launcher update in step 3.
 
-1. Close the game and back up your saves, preferences and existing NRO.
-2. Download `LethalCompany.nro` from the release assets.
-3. Replace only `/switch/LethalCompany/LethalCompany.nro` on your SD card. Leave the rest of the folder intact.
-4. Launch the NRO in full application mode.
+### 1. Prepare the game on your PC
 
-### First install or updating from an older version
+Install Lethal Company through Steam, clone this repository and follow [Build on Windows](#build-on-windows). The build takes your local game files, prepares the Unity data and compiles the game code and launcher. This checkout builds version 0.1.11.
 
-1. Back up any existing saves and preferences. Install Lethal Company through Steam on your Windows PC.
-2. Clone this repository and follow [Build on Windows](#build-on-windows) from the repository root. The current source snapshot builds the compatible 0.1.11 base.
-3. Run `./build-switch2.ps1 -CheckOnly` in PowerShell to verify the base before updating it.
-4. Copy the `switch` folder from `build/sd/` to the root of your SD card. Keep the complete `LethalCompany` folder together. If replacing an older install, move its folder to your PC first to avoid mixing files.
-5. Follow the [update steps](#updating-from-0110-or-0111) above to install the 0.1.12 launcher.
+From the repository root, run `./build-switch2.ps1 -CheckOnly` in PowerShell to check the files on your PC. Then open `build\sd\switch\` in File Explorer. You should see a folder named `LethalCompany`. Keep this folder on your PC as a backup.
+
+### 2. Open the SD card and back up any existing install
+
+1. Close the game, fully power off the console and connect the card to your PC using a compatible reader.
+2. In File Explorer, open **This PC** and select the card. The first folder you see is the card's root. For example, if Windows assigns the card drive E, the root is `E:\`.
+3. Open `switch` at the root, or create it if it's missing. If there's already a `LethalCompany` folder, copy it to a separate backup folder on your PC before changing anything. Keep your saves and preferences backed up too.
+
+### 3. Copy the files
+
+**For a fresh install**, copy the entire `LethalCompany` folder from `build\sd\switch\` into the card's `switch` folder. If replacing an older install, move the old folder off the card first so files from different builds don't get mixed together. Try the included launcher first.
+
+**For the 0.1.12 update**, download `LethalCompany.nro` under **Assets** on the [release page](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12). Open the existing `switch\LethalCompany` folder on the card and paste the downloaded file there. Choose **Replace the file in the destination**. Leave every other file in place. If Windows doesn't ask to replace anything, check the folder and make sure the download wasn't renamed to `LethalCompany (1).nro`.
+
+### 4. Check the card before ejecting it
+
+With drive E as an example, the launcher should be at `E:\switch\LethalCompany\LethalCompany.nro`. Open that folder and compare it with this layout.
+
+~~~text
+E:\switch\LethalCompany\
+    LethalCompany.nro       Launcher selected in the homebrew menu
+    libmain.so              Unity startup code
+    libunity.so             Unity engine
+    libil2cpp.so            Compiled game code
+    assets\bin\Data\        Game scenes, textures and other Unity data
+    il2cpp\Metadata\        Metadata used by the compiled code
+    il2cpp\Resources\       Runtime resources
+    licenses\               Third-party notices
+    README.txt              Build instructions and notes
+    SHA256SUMS              Checksums from the original build
+~~~
+
+If you see `switch\switch\` or `LethalCompany\LethalCompany\`, move the inner folder up one level. The launcher looks for its files at fixed paths. The release download alone won't populate those folders.
+
+### 5. Launch on Switch 2
+
+1. Safely eject the card in Windows, put it back in the powered-off console and start your homebrew environment.
+2. Open your homebrew menu in **full application mode** and select **Lethal Company**. If you see “Launch Lethal Company in full application mode”, exit and reopen the menu using your environment's application launch option. Applet mode won't work.
+3. Watch the startup screen. The launcher checks the libraries, metadata and scene files against the hashes it expects, then loads the libraries and starts Unity. The timer can pause while Unity loads a scene. Reaching the main menu confirms startup. Remote multiplayer is unavailable.
 
 ### Troubleshooting startup
 
-If the menu hasn't appeared after about two minutes, note the last startup step. Check `/switch/LethalCompany/debug.log` from the most recent boot and look for errors just above `[fatal]`. For display problems, save `graphics.log` from the same folder before relaunching. It resets on startup. Review logs for personal information before sharing them.
+- **File verification fails after updating.** Restore the original NRO from your backup and try again. A locally compiled library can differ from the one the release launcher expects. If the original works, keep that launcher with its matching files. Editing `SHA256SUMS` won't change the launcher's built-in checks.
+- **The menu hasn't appeared after about two minutes.** Note the last startup step. Open `/switch/LethalCompany/debug.log` on the card and look for errors above `[fatal]` in the latest boot.
+- **The screen looks wrong.** Save `graphics.log` from the same folder before relaunching. It resets at startup. Review logs for personal information before sharing them.
 
 ## Status
 
