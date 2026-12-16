@@ -1,0 +1,206 @@
+{
+  "Assembly-CSharp/BeltBagInventoryUI.cs": {
+    "input": "1dbf22d3645cf5ef4dd7302765c1e718138eb8abbc5ae692540937ac3ab26cc8",
+    "output": "32b74c107e65d0335dcea52c9493b9ed0b7a2038919894b1169aa48a34972a13",
+    "edits": [
+      [
+        66,
+        "replace",
+        "Mouse.current.position.ReadValue()",
+        "Pointer.current != null ? Pointer.current.position.ReadValue() : new Vector2(Screen.width / 2f, Screen.height / 2f)"
+      ],
+      [
+        83,
+        "replace",
+        "Mouse.current.position.ReadValue()",
+        "Pointer.current != null ? Pointer.current.position.ReadValue() : new Vector2(Screen.width / 2f, Screen.height / 2f)"
+      ]
+    ]
+  },
+  "Assembly-CSharp/DisplayPlayerMicVolume.cs": {
+    "input": "154a62e67d27801021647d69db64f3da2d0575057637a28f8a8d405210647540",
+    "output": "e2617a2ebc0ffc3348c97c364c86028276b75f6d17d1acb48e8958656eead0f3",
+    "edits": [
+      [
+        28,
+        "insert",
+        "#if LC_SWITCH2\n\tprivate void OnEnable() { SwitchAudio.MeterOpened(); }\n\tprivate void OnDisable() { SwitchAudio.MeterClosed(); }\n\tpublic void SwitchMicrophone() { SwitchAudio.Retry(); }\n\tprivate void Update()\n\t{\n\t\tdetectedVolumeAmplitude = Mathf.Clamp01(SwitchAudio.Level * 35f);\n\t\tvolumeMeterImage.fillAmount = Mathf.Lerp(volumeMeterImage.fillAmount, detectedVolumeAmplitude, 20f * Time.unscaledDeltaTime);\n\t}\n#else\n"
+      ],
+      [
+        156,
+        "insert",
+        "#endif\n"
+      ]
+    ]
+  },
+  "Assembly-CSharp/GameNetworkManager.cs": {
+    "input": "fd1c4f2cbc8c0e628056efc454e80cc72bd92e462711d7382f427ad9fcf80c58",
+    "output": "cb8ba691278866f05b8187a3d166cb6d8f68a01b74906e748a472fc2a40f392a",
+    "edits": [
+      [
+        120,
+        "insert",
+        "#if LC_SWITCH2\n\t\tdisableSteam = true;\n\t\tSwitch2Player.Install();\n#endif\n"
+      ]
+    ]
+  },
+  "Assembly-CSharp/IngamePlayerSettings.cs": {
+    "input": "8d71feccdcb1eec1268e19225c0d68a7354bd768ced960ee9ff52e277d0e8706",
+    "output": "e35d3bafdb515702b58911cb02f9ad91d19771bb8dd67235e5118b32ad558493",
+    "edits": [
+      [
+        153,
+        "insert",
+        "#if LC_SWITCH2\n\t\t// Complete the existing asynchronous save load before the first scene change.\n\t\tif (preInitSceneScript != null && !encounteredErrorDuringSave)\n\t\t\tpreInitSceneScript.ChooseLaunchOption(false);\n#else\n"
+      ],
+      [
+        158,
+        "insert",
+        "#endif\n"
+      ],
+      [
+        193,
+        "insert",
+        "#if LC_SWITCH2\n\t\tsettings.startInOnlineMode = false;\n\t\tsettings.advancedLightMode = false;\n\t\tsettings.framerateCapIndex = 5;\n#endif\n"
+      ],
+      [
+        462,
+        "insert",
+        "#if LC_SWITCH2\n\t\tvalue = 5;\n#endif\n"
+      ],
+      [
+        526,
+        "insert",
+        "#if LC_SWITCH2\n\t\tSettings selected = saveResult ? settings : unsavedSettings;\n\t\tselected.micDeviceIndex = 0;\n\t\tselected.micDevice = \"System microphone\";\n\t\tSetSettingsOptionsText(SettingsOptionType.MicDevice, SwitchAudio.MicLabel);\n#else\n"
+      ],
+      [
+        556,
+        "insert",
+        "#endif\n"
+      ],
+      [
+        572,
+        "insert",
+        "#if LC_SWITCH2\n\t\tSwitchAudio.Retry();\n\t\tRefreshAndDisplayCurrentMicrophone(false);\n#else\n"
+      ],
+      [
+        590,
+        "insert",
+        "#endif\n"
+      ]
+    ]
+  },
+  "Assembly-CSharp/PreInitSceneScript.cs": {
+    "input": "6885aafaaad3d60637dc13f65f9e4c1b490fba1080d6b79d9955791f8d0c38d3",
+    "output": "28c2493f196ffaf54c04affd0a8db410b2a30d3a2afb95b40cff026c57d55d13",
+    "edits": [
+      [
+        45,
+        "insert",
+        "#if LC_SWITCH2\n\t\tSwitch2Player.Install();\n#else\n"
+      ],
+      [
+        46,
+        "insert",
+        "#endif\n"
+      ],
+      [
+        76,
+        "insert",
+        "#if LC_SWITCH2\n\t\tonline = false;\n#endif\n"
+      ]
+    ]
+  },
+  "Assembly-CSharp/StartOfRound.cs": {
+    "input": "1ebd9af029b5a86fb8aa03b01b96a5ac476679718e0254d7afac088f83acacb9",
+    "output": "43e3e5525dd27a35040b897806c8ac54750bf1f9db4668d9bd4139383651ef6c",
+    "edits": [
+      [
+        2549,
+        "insert",
+        "#if LC_SWITCH2\n\t\t\tif (HUDManager.Instance && HUDManager.Instance.PTTIcon)\n\t\t\t\tHUDManager.Instance.PTTIcon.enabled = SwitchAudio.Talking;\n#else\n"
+      ],
+      [
+        2559,
+        "insert",
+        "#endif\n"
+      ],
+      [
+        2635,
+        "insert",
+        "#if LC_SWITCH2\n\t\tif (!RoundManager.Instance || !SwitchAudio.CanMakeNoise) return;\n\t\tfloat amplitude = SwitchAudio.Level;\n\t\tbool speaking = amplitude > 0.012f;\n#else\n"
+      ],
+      [
+        2640,
+        "insert",
+        "\t\tfloat amplitude = voicePlayerState.Amplitude;\n\t\tbool speaking = voicePlayerState.IsSpeaking;\n#endif\n"
+      ],
+      [
+        2643,
+        "replace",
+        "voicePlayerState.Amplitude",
+        "amplitude"
+      ],
+      [
+        2647,
+        "replace",
+        "voicePlayerState.Amplitude",
+        "amplitude"
+      ],
+      [
+        2653,
+        "replace",
+        "voicePlayerState.Amplitude",
+        "amplitude"
+      ],
+      [
+        2654,
+        "replace",
+        "voicePlayerState.IsSpeaking",
+        "speaking"
+      ],
+      [
+        3879,
+        "insert",
+        "#if LC_SWITCH2\n\t\tSwitchAudio.Retry();\n\t\tyield break;\n#else\n"
+      ],
+      [
+        3883,
+        "insert",
+        "#endif\n"
+      ]
+    ]
+  },
+  "Assembly-CSharp/Terminal.cs": {
+    "input": "b7a9deed16fdecd4299cd12b4cfa43afa035aa407ad18860e72af1474c079791",
+    "output": "4367b0fc39daee86591b2901ca2da988e1d2b1d30964dda189f2d50563289fc6",
+    "edits": [
+      [
+        166,
+        "replace",
+        "Keyboard.current.anyKey",
+        "Keyboard.current != null && Keyboard.current.anyKey"
+      ],
+      [
+        166,
+        "insert",
+        "#if LC_SWITCH2\n\t\t\tstring command = Switch2Player.TerminalCommand(currentNode == null ? 0 : currentNode.maxCharactersToType);\n\t\t\tif (command != null)\n\t\t\t{\n\t\t\t\tstring prior = screenText.text;\n\t\t\t\tcurrentText = prior.Substring(0, prior.Length - Mathf.Clamp(textAdded, 0, prior.Length)) + command;\n\t\t\t\tscreenText.SetTextWithoutNotify(currentText);\n\t\t\t\tmodifyingText = false;\n\t\t\t\ttextAdded = command.Length;\n\t\t\t\tOnSubmit();\n\t\t\t}\n#endif\n"
+      ],
+      [
+        1577,
+        "insert",
+        "#if LC_SWITCH2\n\t\t// Commands use the platform keyboard. TMP must not reopen it after every submit.\n\t\tscreenText.shouldHideSoftKeyboard = true;\n#endif\n"
+      ],
+      [
+        1623,
+        "insert",
+        "#if LC_SWITCH2\n\t\t\t\tHUDManager.Instance.ChangeControlTip(0, \"Type [Y]   Quit [+]\", clearAllOther: true);\n#else\n"
+      ],
+      [
+        1624,
+        "insert",
+        "#endif\n"
+      ]
+    ]
+  }
+}

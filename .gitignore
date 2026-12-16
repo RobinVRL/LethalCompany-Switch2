@@ -1,0 +1,13 @@
+# Default deny. Track new reviewed source files explicitly with git add -f.
+*
+!*/
+!.gitignore
+!README.md
+!requirements.txt
+/build/
+/src/
+/.tools/
+/.venv/
+/switch2/render/Library/
+/switch2/render/Temp/
+/switch2/render/Logs/
