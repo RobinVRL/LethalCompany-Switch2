@@ -4,7 +4,7 @@ Experimental homebrew port, source snapshot 0.1.11. This repository contains the
 
 ## Status
 
-0.1.10 reached the LAN menu and sent non-silent PCM to the console audio device. Loading the ship exhausted an aligned memory pool. The 0.1.11 allocator passed a replay with 20 pools and five smaller mappings. Full gameplay on this build and microphone capture on hardware still need verification. Eglantine lacks the kaiHEN service required to start the full player.
+0.1.10 reached the LAN menu and sent non-silent PCM to the console audio device. Loading the ship exhausted an aligned memory pool. The 0.1.11 allocator passed a replay with 20 pools and five smaller mappings.
 
 Hosting is limited to the same console. Microphone levels drive the settings meter and local noise detection. Remote multiplayer and voice transmission are unavailable. The GLES shaders approximate HDRP lighting and fog.
 
