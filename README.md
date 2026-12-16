@@ -2,6 +2,29 @@
 
 Experimental homebrew port, source snapshot 0.1.11. This repository contains the native host, controller and audio bridges, lightweight atmospheric rendering, build scripts and regression tests. It excludes the game, its decompiled source, artwork, native libraries, tools installed by third parties and packaged builds. Bring your own local Steam installation.
 
+## Setup guide
+
+You need a Switch 2 homebrew environment with libounce, kaiHEN loader support and full application mode. The [0.1.12 release](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12) contains only the launcher. It needs the game data and runtime files from a local build.
+
+### Updating from 0.1.10 or 0.1.11
+
+1. Close the game and back up your saves, preferences and existing NRO.
+2. Download `LethalCompany.nro` from the release assets.
+3. Replace only `/switch/LethalCompany/LethalCompany.nro` on your SD card. Leave the rest of the folder intact.
+4. Launch the NRO in full application mode.
+
+### First install or updating from an older version
+
+1. Back up any existing saves and preferences. Install Lethal Company through Steam on your Windows PC.
+2. Clone this repository and follow [Build on Windows](#build-on-windows) from the repository root. The current source snapshot builds the compatible 0.1.11 base.
+3. Run `./build-switch2.ps1 -CheckOnly` in PowerShell to verify the base before updating it.
+4. Copy the `switch` folder from `build/sd/` to the root of your SD card. Keep the complete `LethalCompany` folder together. If replacing an older install, move its folder to your PC first to avoid mixing files.
+5. Follow the [update steps](#updating-from-0110-or-0111) above to install the 0.1.12 launcher.
+
+### Troubleshooting startup
+
+If the menu hasn't appeared after about two minutes, note the last startup step. Check `/switch/LethalCompany/debug.log` from the most recent boot and look for errors just above `[fatal]`. For display problems, save `graphics.log` from the same folder before relaunching. It resets on startup. Review logs for personal information before sharing them.
+
 ## Status
 
 0.1.10 reached the LAN menu and sent non-silent PCM to the console audio device. Loading the ship exhausted an aligned memory pool. The 0.1.11 allocator passed a replay with 20 pools and five smaller mappings.
