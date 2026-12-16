@@ -6,9 +6,9 @@ Experimental homebrew port, source snapshot 0.1.11. This repository contains the
 
 ### First installation on Switch 2
 
-You'll copy a complete game folder to your SD card and launch it from the homebrew menu. You can do the transfer in File Explorer without installing Git, GitHub Desktop or any development tools.
+You'll copy a complete game folder to your SD card and launch it from the homebrew menu. You'll transfer the files over FTP without installing Git, GitHub Desktop or any development tools.
 
-Before you start, you'll need a Switch 2 with a working homebrew menu that supports full application mode, libounce and the kaiHEN loader, a compatible card reader, and a **full Switch 2 build prepared from your own Steam copy**.
+Before you start, you'll need a Switch 2 with a working homebrew menu that supports full application mode, libounce and the kaiHEN loader, an FTP server on the console, an FTP client on your PC, and a **full Switch 2 build prepared from your own Steam copy**.
 
 **If you only have the Steam game and the release download**, you still need to prepare the game files. The 0.1.12 download contains only the launcher. It can't convert the Windows game or download the missing files. The current preparation method is documented under [Build on Windows](#build-on-windows). You can use **Code → Download ZIP** in your browser and extract the source instead of cloning the repository.
 
@@ -18,24 +18,25 @@ If you have a full build ZIP, right-click it in File Explorer, choose **Extract 
 
 Open `LethalCompany`. You should see `LethalCompany.nro`, three `.so` files and the `assets` and `il2cpp` folders together. If you see only the NRO, you have an update. If you see `build-switch2.ps1`, you're looking at the source code. Neither is a complete game folder.
 
-### 2. Open the SD card
+### 2. Connect to the Switch 2 over FTP
 
-1. Fully power off the Switch 2. Remove the SD card and connect it to your PC.
-2. Open **This PC** in File Explorer and double-click the card. This top level is called the root. If Windows assigned the card drive E, you're now at `E:\`.
-3. Open the `switch` folder. If it's missing, choose **New → Folder**, name it `switch` and open it.
+1. Connect your PC and Switch 2 to the same trusted local network. Leave the SD card in the console.
+2. Start the FTP server on your Switch 2. Note the IP address and port it displays. For example, if it shows `192.168.1.42:5000`, the host is `192.168.1.42` and the port is `5000`. Use the values on your own screen.
+3. Open your FTP client on the PC. Select FTP, enter the host and port separately, and use the login settings configured on the console. Connect and keep the server running throughout the upload.
+4. Find the **remote** side of the client. This shows the console's files. If the server lists several drives, open the SD card (often labeled `sdmc`). If you already see the card's folders, you're there.
 
-### 3. Copy the game
+### 3. Upload the game folder
 
-1. In the PC window, go up one level so you can see the `LethalCompany` folder. Select it and press **Ctrl+C**.
-2. In the card window, check that you're inside `switch` and press **Ctrl+V**. Wait for the transfer to finish.
-3. Open `LethalCompany` on the card. Keep the included launcher together with the files it was built for.
+1. On the **remote** side, open `switch` at the SD card root. Create it there if it's missing.
+2. On the **local** side, open the PC folder from step 1 so you can see the `LethalCompany` folder. Set the transfer type to **Binary** so the client preserves file contents.
+3. Drag the entire local `LethalCompany` folder into the remote `switch` folder. Keep both devices awake until the queue is empty. Check the failed transfers list and retry any failures before disconnecting.
 
-### 4. Check the card before ejecting it
+### 4. Verify the upload
 
-With drive E as an example, the launcher should be at `E:\switch\LethalCompany\LethalCompany.nro`. Open that folder and compare it with this layout.
+Refresh the remote folder listing. Open `LethalCompany` and compare the files and their sizes with the local copy. The launcher should be at `/switch/LethalCompany/LethalCompany.nro` relative to the SD card root.
 
 ~~~text
-E:\switch\LethalCompany\
+/switch/LethalCompany/
     LethalCompany.nro       Launcher selected in the homebrew menu
     libmain.so              Unity startup code
     libunity.so             Unity engine
@@ -52,19 +53,19 @@ If you see `switch\switch\` or `LethalCompany\LethalCompany\`, move the inner fo
 
 ### 5. Launch on Switch 2
 
-1. Safely eject the card in Windows, put it back in the powered-off console and start your homebrew environment.
+1. Disconnect the FTP client, stop the FTP server on the console and return to the homebrew menu.
 2. Open your homebrew menu in **full application mode** and select **Lethal Company**. If you see “Launch Lethal Company in full application mode”, exit and reopen the menu using your environment's application launch option. Applet mode won't work.
 3. Watch the startup screen. The launcher checks the libraries, metadata and scene files against the hashes it expects, then loads the libraries and starts Unity. The timer can pause while Unity loads a scene. Reaching the main menu confirms startup. Remote multiplayer is unavailable.
 
 ### Optional update after your first launch
 
-Once 0.1.10 or 0.1.11 is working, back up the game folder, saves and preferences. Download `LethalCompany.nro` under **Assets** on the [0.1.12 release page](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12). Repeat step 2 and replace only `switch\LethalCompany\LethalCompany.nro` on the card. Repeat step 5 to test it.
+Once 0.1.10 or 0.1.11 is working, back up the game folder, saves and preferences. Download `LethalCompany.nro` under **Assets** on the [0.1.12 release page](https://github.com/RobinVRL/LethalCompany-Switch2/releases/tag/v0.1.12). Reconnect over FTP as in step 2. Open `/switch/LethalCompany/` on the remote side and upload only `LethalCompany.nro` in binary mode. Confirm the overwrite, check that the transfer succeeded, then follow step 5.
 
 ### Troubleshooting startup
 
 - **File verification fails after updating.** Restore the original NRO from your backup and try again. A locally compiled library can differ from the one the release launcher expects. If the original works, keep that launcher with its matching files. Editing `SHA256SUMS` won't change the launcher's built-in checks.
-- **The menu hasn't appeared after about two minutes.** Note the last startup step. Open `/switch/LethalCompany/debug.log` on the card and look for errors above `[fatal]` in the latest boot.
-- **The screen looks wrong.** Save `graphics.log` from the same folder before relaunching. It resets at startup. Review logs for personal information before sharing them.
+- **The menu hasn't appeared after about two minutes.** Note the last startup step. Reconnect over FTP, download `/switch/LethalCompany/debug.log` and look for errors above `[fatal]` in the latest boot.
+- **The screen looks wrong.** Download `graphics.log` over FTP from the same folder before relaunching. It resets at startup. Review logs for personal information before sharing them.
 
 ## Status
 
