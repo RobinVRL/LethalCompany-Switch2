@@ -1,5 +1,6 @@
 """Stage local user data only. The player and NRO must be built against the same content."""
 import argparse
+import os
 import collections
 import hashlib
 from functools import lru_cache
@@ -272,7 +273,7 @@ def stage_binaries(player, ndk):
     mapping = {"SUSPEND_SIG":"GC_sig_suspend","RESTART_SIG":"GC_sig_thr_restart",
                "ACK_SEM":"GC_suspend_ack_sem","THREADS":"GC_threads",
                "STOP_COUNT":"GC_stop_count","RETRY_SIGNALS":"GC_retry_signals"}
-    tool = ndk/"toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-nm.exe"
+    tool = ndk/"toolchains/llvm/prebuilt"/("windows-x86_64/bin/llvm-nm.exe" if os.name == "nt" else "linux-x86_64/bin/llvm-nm")
     symbols = {}
     with subprocess.Popen([tool,"--defined-only",MOBILE/"libil2cpp.sym.so"],stdout=subprocess.PIPE) as p:
         for line in p.stdout:

@@ -112,9 +112,10 @@ def notices():
     dest.mkdir(exist_ok=True)
     copyfile(ROOT/"switch2/SD-README.txt",TARGET/"README.txt")
     copyfile(ROOT/"switch2/player/LICENSE",dest/"loader-MIT.txt")
-    dev=Path(os.environ.get("DEVKITPRO","C:/devkitPro"))
+    default_dev = "C:/devkitPro" if os.name == "nt" else "/opt/devkitpro"
+    dev=Path(os.environ.get("DEVKITPRO",default_dev))
     if not (dev/"libounce/licenses").is_dir():
-        dev=Path("C:/devkitPro")
+        dev=Path(default_dev)
     for folder in (dev/"libounce/licenses", dev/"portlibs/switch2/share/licenses"):
         for f in folder.rglob("*"):
             if f.is_file() and f.suffix in {".txt",".rst"}:

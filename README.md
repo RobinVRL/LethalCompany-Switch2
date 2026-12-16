@@ -10,13 +10,13 @@ Open **Downloads** on your PC and find `LethalCompany.nro` from the [0.1.12 rele
 
 **Can I play with just this file?** No. The NRO starts the game and checks for files on the SD card. It can't install or convert the Steam game. Uploading the NRO by itself will leave the launcher missing `libunity.so` and other required files.
 
-### 2. Prepare the missing files on Windows
+### 2. Prepare the missing files on Windows or Linux
 
 1. Install Lethal Company through Steam. In your Steam library, right-click the game and choose **Manage → Browse local files**. Keep this path handy for the build. The Windows game folder can't be copied directly to the console.
-2. The only preparation method currently available requires Windows development tools. If you only want a ready-to-run download, **stop here**. This release doesn't include a standalone installer.
-3. To continue, open the [repository](https://github.com/RobinVRL/LethalCompany-Switch2), choose **Code → Download ZIP** and extract it. You don't need Git or GitHub Desktop. Open PowerShell in the extracted folder containing `build-switch2.ps1` and follow [Build on Windows](#build-on-windows). Return here after the build finishes.
-4. Open `build\sd\switch` in the extracted folder. Copy the newly created `LethalCompany` folder to your desktop. Keep the original in `build\sd\switch` as a backup.
-5. Copy the downloaded `LethalCompany.nro` from step 1 into the desktop copy of `LethalCompany`. Choose **Replace the file in the destination**. This pairs the 0.1.12 launcher with your locally prepared files. Keep the other files unchanged.
+2. The only preparation method currently available requires development tools. If you only want a ready-to-run download, **stop here**. This release doesn't include a standalone installer.
+3. To continue, open the [repository](https://github.com/RobinVRL/LethalCompany-Switch2), choose **Code → Download ZIP** and extract it. You don't need Git or GitHub Desktop. In the extracted folder, follow [Build on Linux](#build-on-linux) or [Build on Windows](#build-on-windows). Return here after the build finishes.
+4. Open `build/sd/switch` in the extracted folder. Copy the newly created `LethalCompany` folder to your Downloads folder. Keep the original in `build/sd/switch` as a backup.
+5. **On Linux**, keep the locally built launcher for first launch. The release NRO can reject files compiled on another system. **On Windows**, copy the downloaded `LethalCompany.nro` from step 1 into the local copy of `LethalCompany`. Choose **Replace the file in the destination**. This pairs the 0.1.12 launcher with your locally prepared files. Keep the other files unchanged.
 
 ### 3. Connect to the Switch 2 over FTP
 
@@ -30,7 +30,7 @@ You'll need a working Switch 2 homebrew environment with full application mode, 
 ### 4. Upload the game folder
 
 1. On the **remote** side, open `switch` at the SD card root. Create it there if it's missing.
-2. On the **local** side, open your desktop so you can see the `LethalCompany` folder. Set the transfer type to **Binary** so the client preserves file contents.
+2. On the **local** side, open your Downloads folder so you can see the `LethalCompany` folder. Set the transfer type to **Binary** so the client preserves file contents.
 3. Drag the entire local `LethalCompany` folder into the remote `switch` folder. Keep both devices awake until the queue is empty. Check the failed transfers list and retry any failures before disconnecting.
 
 ### 5. Verify the upload
@@ -43,15 +43,15 @@ Refresh the remote folder listing. Open `LethalCompany` and compare the files an
     libmain.so              Unity startup code
     libunity.so             Unity engine
     libil2cpp.so            Compiled game code
-    assets\bin\Data\        Game scenes, textures and other Unity data
-    il2cpp\Metadata\        Metadata used by the compiled code
-    il2cpp\Resources\       Runtime resources
-    licenses\               Third-party notices
+    assets/bin/Data/        Game scenes, textures and other Unity data
+    il2cpp/Metadata/        Metadata used by the compiled code
+    il2cpp/Resources/       Runtime resources
+    licenses/               Third-party notices
     README.txt              Build instructions and notes
     SHA256SUMS              Checksums from the original build
 ~~~
 
-If you see `switch\switch\` or `LethalCompany\LethalCompany\`, move the inner folder up one level. The launcher looks for its files at fixed paths. The release download alone won't populate those folders.
+If you see `switch/switch/` or `LethalCompany/LethalCompany/`, move the inner folder up one level. The launcher looks for its files at fixed paths. The release download alone won't populate those folders.
 
 ### 6. Launch on Switch 2
 
@@ -61,7 +61,7 @@ If you see `switch\switch\` or `LethalCompany\LethalCompany\`, move the inner fo
 
 ### Troubleshooting startup
 
-- **File verification fails on first launch.** Check the remote layout and retry any failed transfers. If the files match your desktop copy, upload the original `build\sd\switch\LethalCompany\LethalCompany.nro` over FTP and retry step 6. A locally compiled library can differ from the one the release launcher expects. If the original works, keep that launcher with its matching files. Editing `SHA256SUMS` won't change the launcher's built-in checks.
+- **File verification fails on first launch.** Check the remote layout and retry any failed transfers. If the files match your Downloads folder copy, upload the original `build/sd/switch/LethalCompany/LethalCompany.nro` over FTP and retry step 6. A locally compiled library can differ from the one the release launcher expects. If the original works, keep that launcher with its matching files. Editing `SHA256SUMS` won't change the launcher's built-in checks.
 - **The menu hasn't appeared after about two minutes.** Note the last startup step. Reconnect over FTP, download `/switch/LethalCompany/debug.log` and look for errors above `[fatal]` in the latest boot.
 - **The screen looks wrong.** Download `graphics.log` over FTP from the same folder before relaunching. It resets at startup. Review logs for personal information before sharing them.
 
@@ -71,6 +71,31 @@ If you see `switch\switch\` or `LethalCompany\LethalCompany\`, move the inner fo
 
 Hosting is limited to the same console. Microphone levels drive the settings meter and local noise detection. Remote multiplayer and voice transmission are unavailable. The GLES shaders approximate HDRP lighting and fog.
 
+## Build on Linux
+
+Experimental x86-64 Linux host support produces a Switch 2 build. Full compilation and console startup remain unverified.
+
+Install Bash, PowerShell 7 (`pwsh`), Python 3.12 with venv, the .NET 8 SDK, activated Unity 2022.3.22f1 with Android Build Support and OpenJDK, Android NDK 28.2.13676358 and devkitPro with devkitA64, libounce, kaiHEN, OunceVK/EGL, SDL2, libpng and zlib. Supply your own `switch2/icon.jpg` (256 × 256) and `switch2/icon.png` (254 × 245).
+
+Open a terminal in the extracted source folder. Replace the example Steam path with the folder from step 2. Keep the quotes around paths with spaces.
+
+~~~bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+bash build-linux.sh "$HOME/.local/share/Steam/steamapps/common/Lethal Company"
+~~~
+
+The script checks prerequisites, extracts and patches managed source on the first run, then builds shaders, libraries and a matching launcher. It reuses an existing `src` folder. If extraction failed, start from a fresh source folder. Keep generated game files private.
+
+For custom paths, adjust these defaults before running the script.
+
+~~~bash
+export UNITY_DATA="$HOME/Unity/Hub/Editor/2022.3.22f1/Editor/Data"
+export ANDROID_NDK_ROOT="$HOME/Android/Sdk/ndk/28.2.13676358"
+export JAVA_HOME="$UNITY_DATA/PlaybackEngines/AndroidPlayer/OpenJDK"
+export DEVKITPRO=/opt/devkitpro
+~~~
+
 ## Build on Windows
 
 Use PowerShell 7, Python 3.12, .NET 8, Visual Studio 2022 Build Tools with Roslyn, an activated Unity 2022.3.22f1 editor with Android Build Support, Android NDK 28.2.13676358 and Android Studio's JBR. The native build expects devkitPro with devkitA64, libounce, kaiHEN, OunceVK/EGL, SDL2, libpng and zlib. See the paths in [build-switch2.ps1](build-switch2.ps1) and [build-nro.py](tools/build-nro.py).
@@ -79,9 +104,9 @@ Provide your own local artwork as `switch2/icon.jpg` (256 × 256 JPEG) and `swit
 
 ~~~powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\build.ps1 -Target Managed -Switch2Player -Decompile
-.\build-switch2.ps1 -RebuildShaders
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+./build.ps1 -Target Managed -Switch2Player -Decompile
+./build-switch2.ps1 -RebuildShaders
 ~~~
 
 For a non-default Steam library, pass the same -Game directory to both scripts. Use -Decompile only on a fresh checkout or newly extracted source folder. It downloads a hash-checked ILSpy CLI package, extracts the two assemblies locally into src and applies [port-only edits](tools/port-edits.json). The edits require matching file hashes. A different game version may require updating the recipe. The tested Steam data uses Unity 2022.3.62f2.

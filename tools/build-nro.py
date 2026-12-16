@@ -8,9 +8,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.11"
 os.chdir(ROOT)
-dev = Path(os.environ.get("DEVKITPRO", "C:/devkitPro"))
+suffix = ".exe" if os.name == "nt" else ""
+default_dev = "C:/devkitPro" if os.name == "nt" else "/opt/devkitpro"
+dev = Path(os.environ.get("DEVKITPRO", default_dev))
 if not (dev/"libounce/switch.specs").is_file():
-    dev = Path("C:/devkitPro")
+    dev = Path(default_dev)
 os.environ["DEVKITPRO"] = dev.as_posix()
 cross = (dev/"devkitA64/bin/aarch64-none-elf-").as_posix()
 src = Path("switch2/player/source")
@@ -44,7 +46,7 @@ wrappers = ["free","malloc","memalign","calloc","realloc","memmove","memcpy"]
 files = sorted(src.glob("*.c"))
 
 def compile_one(f):
-    cmd = [cross+"gcc.exe", *arch,*flags,"-c",f,"-o",out/(f.stem+".o")]
+    cmd = [cross+"gcc"+suffix, *arch,*flags,"-c",f,"-o",out/(f.stem+".o")]
     return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
 
 elf = out/"LethalCompany.elf"
@@ -56,7 +58,7 @@ with (out/"compile.log").open("wb") as log, ThreadPoolExecutor(max_workers=6) as
             failed.append(f.name)
     if failed:
         raise SystemExit(f"Compilation failed on {failed}, see {log.name}")
-    link = [cross+"g++.exe", "-specs="+(dev/"libounce/switch.specs").as_posix(),
+    link = [cross+"g++"+suffix, "-specs="+(dev/"libounce/switch.specs").as_posix(),
             *arch, "-Wl,-Map,build/loader/port.map", *["-Wl,--wrap,"+w for w in wrappers],
             *[out/(f.stem+".o") for f in files], *["-L"+p.as_posix()+"/lib" for p in libs],
             "-Wl,--start-group","-lSDL2","-lEGL","-lpng","-lz","-lkaihen","-lnx","-lm",
@@ -66,9 +68,9 @@ with (out/"compile.log").open("wb") as log, ThreadPoolExecutor(max_workers=6) as
 
 nacp = elf.with_suffix(".nacp")
 nro = target/"LethalCompany.nro"
-subprocess.run([dev/"tools/bin/nacptool.exe","--create","Lethal Company",
+subprocess.run([dev/f"tools/bin/nacptool{suffix}","--create","Lethal Company",
                 "Native homebrew port",VERSION,nacp],check=True)
-subprocess.run([dev/"tools/bin/elf2nro.exe",elf,nro,
+subprocess.run([dev/f"tools/bin/elf2nro{suffix}",elf,nro,
                 "--icon=switch2/icon.jpg",
                 "--nacp="+nacp.as_posix()],check=True)
 print(f"{nro} ({nro.stat().st_size:,} bytes)")
